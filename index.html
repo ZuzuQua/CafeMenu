@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>QR Menü | Atelier Coffee</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================
+       1. DEĞİŞKENLER VE TEMA PALETİ
+       ========================================= */
+    :root {
+      /* Aydınlık Mod (Varsayılan) */
+      --bg-color: #F8F7F5;
+      --card-bg: #FFFFFF;
+      --text-main: #18181B;
+      --text-muted: #71717A;
+      --border-color: #E4E4E7;
+      --border-light: #F0EFEA;
+      --accent-color: #D9532F;       /* Sıcak Modern Terracotta */
+      --accent-light: #FDF1ED;
+      --accent-dark: #B33D1E;
+      --tag-bg: #F1F0EC;
+      --segmented-bg: #E8E7E3;
+      --header-bg: rgba(248, 247, 245, 0.95);
+      --welcome-grad: radial-gradient(circle at 50% 12%, #FFFFFF 0%, #F8F7F5 70%);
+      --emblem-glow: rgba(217, 83, 47, 0.15);
+      --shadow-sm: 0 2px 8px rgba(24, 24, 27, 0.04);
+      --shadow-md: 0 6px 20px rgba(24, 24, 27, 0.07);
+      --shadow-lg: 0 16px 36px rgba(24, 24, 27, 0.12);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* Karanlık Mod (Dark Theme) */
+    body.dark-theme {
+      --bg-color: #121214;
+      --card-bg: #1B1B1E;
+      --text-main: #F4F4F6;
+      --text-muted: #A1A1AA;
+      --border-color: #27272A;
+      --border-light: #202024;
+      --accent-color: #E6633D;
+      --accent-light: #2D1D18;
+      --accent-dark: #F27B57;
+      --tag-bg: #26262B;
+      --segmented-bg: #26262B;
+      --header-bg: rgba(18, 18, 20, 0.95);
+      --welcome-grad: radial-gradient(circle at 50% 12%, #1F1F24 0%, #121214 70%);
+      --emblem-glow: rgba(230, 99, 61, 0.22);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.15s ease;
+    }
+
+    /* Özel Masaüstü Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-color);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 0 16px;
+      width: 100%;
+    }
+
+    /* Tema Değiştirme Butonu */
+    .theme-toggle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+      transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--accent-color);
+      transform: translateY(-2px) rotate(15deg);
+    }
+
+    .theme-toggle-btn:active {
+      transform: scale(0.92);
+    }
+
+    .theme-toggle-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* =========================================
+       2. GİRİŞ EKRANI (WELCOME SCREEN) & ANİMASYONLARI
+       ========================================= */
+    #welcomeScreen {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 20px 28px;
+      background: var(--welcome-grad);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-top-nav {
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      animation: fadeIn 0.8s 0.1s ease-out both;
+    }
+
+    .welcome-header {
+      text-align: center;
+      padding-top: 8px;
+    }
+
+    /* Kahve Amblemi & Duman Animasyonu */
+    .brand-emblem {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px var(--emblem-glow), var(--shadow-md);
+      color: var(--accent-color);
+      animation: emblemPop 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+      position: relative;
+    }
+
+    /* Amblem Yüzen Duman Animasyonları */
+    .steam-line {
+      transform-origin: bottom center;
+      animation: steamFloat 2.6s ease-in-out infinite;
+    }
+    .steam-1 { animation-delay: 0s; }
+    .steam-2 { animation-delay: 0.8s; }
+    .steam-3 { animation-delay: 1.6s; }
+
+    @keyframes steamFloat {
+      0% {
+        transform: translateY(0) scaleY(1);
+        opacity: 0.2;
+      }
+      50% {
+        transform: translateY(-3px) scaleY(1.15);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-6px) scaleY(1.3);
+        opacity: 0;
+      }
+    }
+
+    .welcome-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--accent-color);
+      background: var(--accent-light);
+      padding: 5px 15px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+      animation: fadeSlideDown 0.7s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .welcome-title {
+      font-size: 33px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      animation: fadeSlideUp 0.75s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .welcome-subtitle {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      max-width: 440px;
+      margin: 0 auto;
+      line-height: 1.5;
+      animation: fadeSlideUp 0.75s 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* İçecekler & Yiyecekler Seçim Kartları */
+    .selection-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 32px auto;
+      max-width: 540px;
+      width: 100%;
+    }
+
+    .main-choice-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .main-choice-card:nth-child(1) {
+      animation: cardEntrance 0.75s 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .main-choice-card:nth-child(2) {
+      animation: cardEntrance 0.75s 0.58s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Kart Üzerinde Işık Süzülmesi (Shimmer Effect) */
+    .main-choice-card::after {
+      content: '';
+      position: absolute;
+      top: -60%;
+      left: -70%;
+      width: 45%;
+      height: 220%;
+      background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.22) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(28deg);
+      transition: all 0.8s ease;
+      pointer-events: none;
+    }
+
+    .main-choice-card:hover::after {
+      left: 140%;
+    }
+
+    .main-choice-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 5px;
+      height: 100%;
+      background: var(--accent-color);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .main-choice-card:hover {
+      transform: translateY(-4px) scale(1.01);
+      border-color: var(--accent-color);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .main-choice-card:hover::before {
+      opacity: 1;
+    }
+
+    .main-choice-card:active {
+      transform: scale(0.97);
+    }
+
+    .choice-icon-box {
+      width: 58px;
+      height: 58px;
+      border-radius: var(--radius-md);
+      background: var(--accent-light);
+      color: var(--accent-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* İkonların Fareyle Üzerine Gelindiğindeki Mikro Hareketleri */
+    .main-choice-card:hover .choice-icon-box {
+      transform: scale(1.12);
+    }
+
+    .main-choice-card:hover .icon-coffee {
+      animation: coffeeTilt 0.6s ease-in-out infinite alternate;
+    }
+
+    .main-choice-card:hover .icon-pizza {
+      animation: pizzaWiggle 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes coffeeTilt {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(8deg); }
+    }
+
+    @keyframes pizzaWiggle {
+      0% { transform: rotate(0deg) scale(1); }
+      100% { transform: rotate(-10deg) scale(1.08); }
+    }
+
+    .choice-text-box {
+      flex: 1;
+    }
+
+    .choice-title {
+      font-size: 19.5px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+
+    .choice-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .choice-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--tag-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      flex-shrink: 0;
+      transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .main-choice-card:hover .choice-arrow {
+      transform: translateX(5px);
+      background: var(--accent-color);
+      color: #FFFFFF;
+    }
+
+    /* Giriş Alt Bilgi */
+    .welcome-footer {
+      text-align: center;
+      animation: fadeIn 0.9s 0.7s ease-out both;
+    }
+
+    .wifi-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 9px 18px;
+      border-radius: 30px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .wifi-pill strong {
+      color: var(--text-main);
+    }
+
+
+    /* =========================================
+       3. MENÜ LİSTE EKRANI (MENU SCREEN)
+       ========================================= */
+    #menuScreen {
+      display: none;
+      padding-bottom: 90px;
+    }
+
+    /* Sabit Üst Çubuk */
+    .menu-app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--header-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
+    }
+
+    .top-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      border-color: var(--accent-color);
+      color: var(--accent-color);
+      transform: translateY(-1px);
+    }
+
+    .back-btn:active {
+      transform: scale(0.96);
+    }
+
+    .brand-mini-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: var(--text-main);
+    }
+
+    /* İçecekler / Yiyecekler Geçiş Tuşları */
+    .mode-segmented-control {
+      display: flex;
+      background: var(--segmented-bg);
+      padding: 4px;
+      border-radius: 32px;
+      margin-bottom: 12px;
+      position: relative;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .segment-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 28px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      font-family: inherit;
+    }
+
+    .segment-btn svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .segment-btn:hover {
+      color: var(--text-main);
+    }
+
+    .segment-btn.active {
+      background: var(--card-bg);
+      color: var(--accent-color);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+      font-weight: 700;
+    }
+
+    .segment-btn.active svg {
+      transform: scale(1.1);
+    }
+
+    /* Canlı Arama */
+    .search-box {
+      position: relative;
+      max-width: 520px;
+      margin: 0 auto 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0 14px 0 42px;
+      font-size: 14px;
+      color: var(--text-main);
+      font-family: inherit;
+      outline: none;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(217, 83, 47, 0.15);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 17px;
+      height: 17px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      background: var(--tag-bg);
+      border: none;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    /* Alt Kategori Yatay Kaydırma / Masaüstü Wrap Hapları */
+    .subcat-nav-wrapper {
+      margin-top: 6px;
+      margin-left: -16px;
+      margin-right: -16px;
+      padding: 2px 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      display: flex;
+      gap: 8px;
+      scroll-behavior: smooth;
+    }
+
+    .subcat-nav-wrapper::-webkit-scrollbar {
+      display: none;
+    }
+
+    .subcat-pill {
+      flex: 0 0 auto;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 20px;
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .subcat-pill:hover {
+      border-color: var(--accent-color);
+      color: var(--text-main);
+    }
+
+    .subcat-pill.active {
+      background: var(--text-main);
+      color: var(--bg-color);
+      border-color: var(--text-main);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Menü Kartları ve Ürün Satırları */
+    .menu-content {
+      padding-top: 24px;
+    }
+
+    /* Kategori Geçiş Animasyonu */
+    .cascade-animate {
+      animation: cascadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .menu-category-section {
+      margin-bottom: 28px;
+      scroll-margin-top: 210px;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .category-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.2px;
+    }
+
+    .category-count {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--tag-bg);
+      padding: 2px 10px;
+      border-radius: 12px;
+    }
+
+    .menu-list-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-color);
+      transition: all 0.2s ease;
+      gap: 12px;
+    }
+
+    .menu-item:last-child {
+      border-bottom: none;
+    }
+
+    .menu-item:active {
+      background-color: var(--accent-light);
+    }
+
+    .item-info {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .item-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      letter-spacing: -0.15px;
+    }
+
+    .item-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.4;
+      font-weight: 400;
+      letter-spacing: -0.05px;
+    }
+
+    .item-price {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--accent-color);
+      white-space: nowrap;
+      letter-spacing: -0.2px;
+      font-variant-numeric: tabular-nums;
+      padding-top: 1px;
+    }
+
+    /* Arama Sonuçsuz Durumu */
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--text-muted);
+    }
+
+    .empty-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* Footer */
+    .menu-footer {
+      text-align: center;
+      margin-top: 40px;
+      padding: 24px 16px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    /* Yukarı Çık Butonu */
+    .floating-bar {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-main);
+      color: var(--bg-color);
+      padding: 10px 20px;
+      border-radius: 40px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 99;
+      cursor: pointer;
+      display: none;
+      transition: all 0.2s ease;
+    }
+
+    .floating-bar:hover {
+      transform: translateX(-50%) translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .floating-bar svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+    }
+
+    /* =========================================
+       4. KEYFRAME ANİMASYONLARI
+       ========================================= */
+    @keyframes emblemPop {
+      0% {
+        transform: scale(0.6) rotate(-8deg);
+        opacity: 0;
+      }
+      70% {
+        transform: scale(1.06) rotate(2deg);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeSlideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes cardEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes cascadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+
+    /* =========================================
+       5. MASAÜSTÜ & BİLGİSAYAR ÖZEL DÜZENİ
+       ========================================= */
+    @media (min-width: 768px) {
+      .container {
+        max-width: 900px;
+        padding: 0 24px;
+      }
+
+      #welcomeScreen {
+        justify-content: center;
+        gap: 36px;
+        padding: 48px 24px;
+      }
+
+      .brand-emblem {
+        width: 82px;
+        height: 82px;
+        border-radius: 24px;
+      }
+
+      .welcome-title {
+        font-size: 40px;
+      }
+
+      .selection-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        max-width: 820px;
+        gap: 24px;
+        margin: 20px auto;
+      }
+
+      .main-choice-card {
+        padding: 26px 24px;
+      }
+
+      .choice-title {
+        font-size: 21px;
+      }
+
+      .choice-desc {
+        font-size: 13.5px;
+      }
+
+      /* Menü Masaüstü Izgara Dizilimi (2 Sütunlu Kartlar) */
+      .menu-list-card {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+      }
+
+      .menu-item {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 16px 20px;
+        box-shadow: var(--shadow-sm);
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .menu-item:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent-color);
+        box-shadow: var(--shadow-md);
+        background: var(--card-bg);
+      }
+
+      .menu-item:last-child {
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      /* Üst Menü Çubuğu Masaüstü */
+      .subcat-nav-wrapper {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin: 8px auto 0;
+        max-width: 960px;
+        padding: 4px 0;
+      }
+
+      .subcat-pill {
+        padding: 8px 18px;
+        font-size: 13.5px;
+      }
+
+      .menu-category-section {
+        margin-bottom: 36px;
+        scroll-margin-top: 240px;
+      }
+
+      .category-title {
+        font-size: 20px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .container {
+        max-width: 1080px;
+      }
+
+      .selection-grid {
+        max-width: 920px;
+        gap: 28px;
+      }
+
+      .menu-list-card {
+        gap: 16px;
+      }
+
+      .menu-item {
+        padding: 18px 22px;
+      }
+
+      .item-name {
+        font-size: 15.5px;
+      }
+
+      .item-desc {
+        font-size: 12.5px;
+      }
+
+      .item-price {
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================
+       1. GİRİŞ EKRANI (WELCOME SCREEN)
+       ========================================= -->
+  <div id="welcomeScreen">
+    
+    <!-- Üst Sağ Tema Butonu -->
+    <div class="welcome-top-nav">
+      <button class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Tema Değiştir">
+        <svg class="sun-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        <svg class="moon-icon" style="display:none;" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+    </div>
+
+    <div class="welcome-header">
+      <!-- Canlı Duman Animasyonlu Amblem -->
+      <div class="brand-emblem">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+          <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+          <!-- Yükselen Duman Dalgaları -->
+          <line class="steam-line steam-1" x1="6" y1="1" x2="6" y2="4"></line>
+          <line class="steam-line steam-2" x1="10" y1="1" x2="10" y2="4"></line>
+          <line class="steam-line steam-3" x1="14" y1="1" x2="14" y2="4"></line>
+        </svg>
+      </div>
+      <span class="welcome-badge">ATELIER COFFEE</span>
+      <h1 class="welcome-title">Hoş Geldiniz</h1>
+      <p class="welcome-subtitle">Sıcak bir mola ve taze lezzetler için incelemek istediğiniz menüyü seçiniz.</p>
+    </div>
+
+    <!-- İçecekler & Yiyecekler Tuşları -->
+    <div class="container">
+      <div class="selection-grid">
+        
+        <!-- Tuş 1: İçecekler -->
+        <button class="main-choice-card" onclick="openMenuSection('drinks')">
+          <div class="choice-icon-box">
+            <svg class="icon-coffee" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+              <line x1="6" y1="2" x2="6" y2="4"></line>
+              <line x1="10" y1="2" x2="10" y2="4"></line>
+              <line x1="14" y1="2" x2="14" y2="4"></line>
+            </svg>
+          </div>
+          <div class="choice-text-box">
+            <h2 class="choice-title">İçecekler</h2>
+            <p class="choice-desc">Kahveler, Çaylar, Soğuk Lezzetler & Ekstralar</p>
+          </div>
+          <div class="choice-arrow">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Tuş 2: Yiyecekler (Pizza Dilimi İkonu) -->
+        <button class="main-choice-card" onclick="openMenuSection('food')">
+          <div class="choice-icon-box">
+            <!-- Modern Pizza Dilimi Vektör İkonu -->
+            <svg class="icon-pizza" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m2 16 20 6-6-20A20 20 0 0 0 2 16Z"></path>
+              <path d="M5.71 17.11a17.09 17.09 0 0 1 11.4-11.4"></path>
+              <circle cx="10.5" cy="13.5" r="1.2" fill="currentColor"></circle>
+              <circle cx="14.5" cy="16.5" r="1.2" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <div class="choice-text-box">
+            <h2 class="choice-title">Yiyecekler</h2>
+            <p class="choice-desc">Pizzalar, Burgerler, Tostlar, Atıştırmalıklar & Tatlılar</p>
+          </div>
+          <div class="choice-arrow">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Giriş Alt Bilgi -->
+    <div class="welcome-footer">
+      <div class="wifi-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+        <span>Wi-Fi: <strong>Atelier_Guest</strong> • Şifre: <strong>coffee2026</strong></span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =========================================
+       2. MENÜ LİSTE EKRANI (MENU SCREEN)
+       ========================================= -->
+  <div id="menuScreen">
+    
+    <!-- Sabit Üst Çubuk -->
+    <div class="menu-app-bar">
+      <div class="container" style="padding: 0;">
+        <div class="top-action-row">
+          <button class="back-btn" onclick="showWelcomeScreen()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            Giriş
+          </button>
+          <span class="brand-mini-title">Atelier Coffee</span>
+          <button class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Tema Değiştir">
+            <svg class="sun-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            <svg class="moon-icon" style="display:none;" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          </button>
+        </div>
+
+        <!-- İçecekler / Yiyecekler Geçiş Tuşları (Vektör İkonlu) -->
+        <div class="mode-segmented-control">
+          <button class="segment-btn active" id="segmentDrinksBtn" onclick="switchSection('drinks')">
+            <svg viewBox="0 0 24 24">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+              <line x1="6" y1="2" x2="6" y2="4"></line>
+              <line x1="10" y1="2" x2="10" y2="4"></line>
+              <line x1="14" y1="2" x2="14" y2="4"></line>
+            </svg>
+            <span>İçecekler</span>
+          </button>
+          <button class="segment-btn" id="segmentFoodBtn" onclick="switchSection('food')">
+            <!-- Pizza Dilimi İkonu -->
+            <svg viewBox="0 0 24 24">
+              <path d="m2 16 20 6-6-20A20 20 0 0 0 2 16Z"></path>
+              <path d="M5.71 17.11a17.09 17.09 0 0 1 11.4-11.4"></path>
+            </svg>
+            <span>Yiyecekler</span>
+          </button>
+        </div>
+
+        <!-- Arama Çubuğu -->
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Menüde lezzet veya içindekiler ara..." autocomplete="off">
+          <button id="searchClear" class="search-clear" aria-label="Temizle">✕</button>
+        </div>
+
+        <!-- Alt Kategori Yatay Kaydırma / Masaüstü Wrap Hapları -->
+        <div class="subcat-nav-wrapper" id="subcatNavWrapper">
+          <!-- Dinamik Alt Kategori Butonları -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Menü İçeriği (Masaüstünde 2 Sütunlu Grid) -->
+    <main class="container menu-content" id="menuContentContainer">
+      <!-- Dinamik Menü Bölümleri -->
+    </main>
+
+    <!-- Arama Sonuçsuz Durumu -->
+    <div class="container">
+      <div class="empty-state" id="emptyState">
+        <span class="empty-icon">🔍</span>
+        <p>Aradığınız kriterde ürün bulunamadı.</p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="container menu-footer">
+      <p>Tüm fiyatlarımıza KDV dahildir.</p>
+      <p style="margin-top: 4px;">Afiyet Olsun • Keyifli Vakitler</p>
+    </footer>
+
+    <!-- Yukarı Çık Butonu -->
+    <div class="floating-bar" id="scrollToTop">
+      <svg viewBox="0 0 24 24">
+        <polyline points="18 15 12 9 6 15"></polyline>
+      </svg>
+      <span>Yukarı Çık</span>
+    </div>
+
+  </div>
+
+
+  <!-- =========================================
+       JAVASCRIPT VERİ VE ETKİLEŞİM
+       ========================================= -->
+  <script>
+    // Tamamı İçerik Açıklamalı Menü Veritabanı
+    const menuDatabase = {
+      drinks: [
+        {
+          id: "sicak-kahveler",
+          title: "Sıcak Kahveler",
+          shortTitle: "Sıcak Kahveler",
+          items: [
+            { name: "Espresso", desc: "%100 Arabica özel harman çekirdek, tek shot", price: "75 TL" },
+            { name: "Double Espresso", desc: "%100 Arabica özel harman çekirdek, çift shot", price: "90 TL" },
+            { name: "Americano", desc: "Çift shot espresso ve sıcak su", price: "105 TL" },
+            { name: "Filtre Kahve", desc: "Günün taze demlenmiş dengeli single origin çekirdek kahvesi", price: "100 TL" },
+            { name: "Cortado", desc: "Eşit oranda espresso ve kadifemsi sıcak süt", price: "115 TL" },
+            { name: "Flat White", desc: "Double ristretto shot ve mikro köpüklü ince süt", price: "120 TL" },
+            { name: "Cappuccino", desc: "Espresso, buharda ısıtılmış süt ve zengin süt köpüğü", price: "120 TL" },
+            { name: "Caffe Latte", desc: "Espresso shot, bol sıcak süt ve hafif süt köpüğü", price: "120 TL" },
+            { name: "Vanilla Latte", desc: "Espresso, sıcak süt ve doğal vanilya özütü", price: "135 TL" },
+            { name: "Caramel Macchiato", desc: "Vanilyalı sıcak süt, espresso katmanı ve karamel sos", price: "140 TL" },
+            { name: "Caffe Mocha", desc: "Espresso, eritilmiş Belçika çikolatası ve sıcak süt", price: "145 TL" },
+            { name: "White Chocolate Mocha", desc: "Espresso, beyaz Belçika çikolatası ve sıcak süt", price: "145 TL" }
+          ]
+        },
+        {
+          id: "soguk-kahveler",
+          title: "Soğuk Kahveler",
+          shortTitle: "Soğuk Kahveler",
+          items: [
+            { name: "Iced Americano", desc: "Double shot espresso, soğuk su ve buz", price: "110 TL" },
+            { name: "Iced Latte", desc: "Espresso, soğuk süt ve buz", price: "125 TL" },
+            { name: "Iced Vanilla Latte", desc: "Espresso, vanilya şurubu, soğuk süt ve buz", price: "140 TL" },
+            { name: "Iced Flat White", desc: "Double ristretto shot, soğuk süt ve buz", price: "130 TL" },
+            { name: "Iced Caramel Macchiato", desc: "Vanilya şurubu, soğuk süt, buz, espresso ve karamel sos", price: "145 TL" },
+            { name: "Iced Caffe Mocha", desc: "Espresso, Belçika çikolatası, soğuk süt ve buz", price: "150 TL" },
+            { name: "Iced White Chocolate Mocha", desc: "Espresso, beyaz çikolata sosu, soğuk süt ve buz", price: "150 TL" },
+            { name: "Mocha Frappe", desc: "Espresso, Belçika çikolatası, süt ve buz karışımı", price: "155 TL" },
+            { name: "Karamel Frappe", desc: "Espresso, karamel sos, süt ve buz karışımı", price: "155 TL" },
+            { name: "Vanilya Frappe", desc: "Espresso, doğal vanilya, süt ve buz karışımı", price: "150 TL" }
+          ]
+        },
+        {
+          id: "cold-brew",
+          title: "Cold Brew",
+          shortTitle: "Cold Brew",
+          items: [
+            { name: "Cold Brew", desc: "18 saat boyunca soğuk suyla damıtılmış zengin aromalı kahve", price: "130 TL" },
+            { name: "Sütlü Cold Brew", desc: "18 saat demlenmiş soğuk damıtma kahve, soğuk süt ve buz", price: "140 TL" }
+          ]
+        },
+        {
+          id: "sicak-icecekler",
+          title: "Sıcak İçecekler",
+          shortTitle: "Sıcak İçecekler",
+          items: [
+            { name: "Sıcak Çikolata", desc: "%55 kakao gerçek Belçika çikolatası ve sıcak süt", price: "125 TL" },
+            { name: "Beyaz Sıcak Çikolata", desc: "Fildişi beyaz Belçika çikolatası ve buharda ısıtılmış süt", price: "125 TL" },
+            { name: "Chai Tea Latte", desc: "Siyah çay, zencefil, tarçın, kakule, karanfil ve sıcak süt", price: "135 TL" },
+            { name: "Matcha Latte", desc: "Geleneksel Japon seramoni sınıfı yeşil çay tozu ve sıcak süt", price: "145 TL" },
+            { name: "Salep", desc: "Hakiki dağ salebi kökü, sıcak süt ve tarçın", price: "120 TL" }
+          ]
+        },
+        {
+          id: "caylar",
+          title: "Çay Çeşitleri",
+          shortTitle: "Çaylar",
+          items: [
+            { name: "Çay", desc: "Doğu Karadeniz ilk hasat yapraklarından taze demleme", price: "40 TL" },
+            { name: "Fincan Çay", desc: "Porselen fincanda servis edilen taze demlenmiş Türk çayı", price: "55 TL" },
+            { name: "Yeşil Çay", desc: "Antioksidan zengini kurutulmuş saf yeşil çay yaprakları", price: "95 TL" },
+            { name: "Yaseminli Yeşil Çay", desc: "Doğal yasemin çiçek tomurcuklarıyla harmanlanmış yeşil çay", price: "100 TL" },
+            { name: "Ihlamur", desc: "Doğal çiçekli ıhlamur yaprakları, bal ve limon ile", price: "95 TL" },
+            { name: "Papatya Çayı", desc: "Sakinleştirici ve rahatlatıcı kurutulmuş kır papatyası", price: "95 TL" },
+            { name: "Kış Çayı", desc: "Kuşburnu, elma, zencefil, tarçın, karanfil ve adaçayı harmanı", price: "105 TL" },
+            { name: "Hibiskus / Orman Meyveleri", desc: "Hibiskus çiçeği, yaban mersini ve böğürtlen yaprakları", price: "100 TL" }
+          ]
+        },
+        {
+          id: "soguk-icecekler",
+          title: "Soğuk İçecekler",
+          shortTitle: "Soğuk İçecekler",
+          items: [
+            { name: "Limonata", desc: "Taze sıkılmış limon suyu, nane yaprakları ve esmer şeker", price: "115 TL" },
+            { name: "Çilekli Limonata", desc: "Ev yapımı limonata, taze ezilmiş çilek püresi ve nane", price: "125 TL" },
+            { name: "Iced Chai Tea Latte", desc: "Özel baharatlı chai harmanı, soğuk süt ve buz", price: "140 TL" },
+            { name: "Iced Matcha Latte", desc: "Japon Uji matcha tozu, soğuk süt ve buz", price: "150 TL" },
+            { name: "Taze Sıkma Portakal Suyu", desc: "%100 taze sıkılmış katkısız mevsim portakalları", price: "120 TL" },
+            { name: "Maden Suyu", desc: "Doğal mineralli zengin kaynak suyu (200 ml cam şişe)", price: "45 TL" },
+            { name: "Su (330 ml)", desc: "Doğal kaynak suyu (cam şişe)", price: "30 TL" }
+          ]
+        },
+        {
+          id: "buzlu-karisimlar",
+          title: "Buzlu Karışımlar",
+          shortTitle: "Buzlu Karışım",
+          items: [
+            { name: "Çilekli Frozen", desc: "Taze çilek parçaları, limon suyu ve kırılmış buz karışımı", price: "140 TL" },
+            { name: "Mango & Çarkıfelek Frozen", desc: "Mango püresi, tutku meyvesi (passion fruit) ve kırılmış buz", price: "145 TL" },
+            { name: "Orman Meyveli Frozen", desc: "Frambuaz, böğürtlen, yaban mersini ve kırılmış buz", price: "145 TL" }
+          ]
+        },
+        {
+          id: "ekstralar",
+          title: "Ekstralar",
+          shortTitle: "Ekstralar",
+          items: [
+            { name: "Yulaf Sütü", desc: "Laktozsuz, kremsi bitkisel barista yulaf sütü ilavesi", price: "30 TL" },
+            { name: "Badem Sütü", desc: "Kavrulmuş bademden elde edilen şekersiz bitkisel süt", price: "30 TL" },
+            { name: "Soya Sütü", desc: "Yüksek proteinli bitkisel barista soya sütü", price: "25 TL" },
+            { name: "Ekstra Espresso Shot", desc: "İçeceğinize ilave edilecek taze çekilmiş single shot espresso", price: "30 TL" },
+            { name: "Vanilya Şurubu", desc: "Doğal Madagaskar vanilya özütü şurubu", price: "20 TL" },
+            { name: "Karamel Şurubu", desc: "Tereyağlı esmer şeker karamel lezzet şurubu", price: "20 TL" },
+            { name: "Fındık Şurubu", desc: "Kavrulmuş fındık aromalı şurup ilavesi", price: "20 TL" }
+          ]
+        }
+      ],
+      food: [
+        {
+          id: "hamburgerler",
+          title: "Hamburgerler",
+          shortTitle: "Hamburgerler",
+          items: [
+            { 
+              name: "Klasik Burger", 
+              desc: "140 gr dana köfte, cheddar peyniri, marul, domates, kornişon turşu, ev yapımı burger sosu", 
+              price: "310 TL" 
+            },
+            { 
+              name: "Cheeseburger", 
+              desc: "140 gr dana köfte, çift kat cheddar, karamelize soğan, kornişon turşu, trüflü mayonez", 
+              price: "325 TL" 
+            },
+            { 
+              name: "Trüflü Mantar Burger", 
+              desc: "140 gr dana köfte, sotelenmiş taze mantarlar, trüf sos, cheddar, karamelize soğan", 
+              price: "350 TL" 
+            },
+            { 
+              name: "Füme Kaburga Burger", 
+              desc: "140 gr dana köfte, dana füme kaburga dilimleri, cheddar, çıtır soğan, barbekü sos", 
+              price: "370 TL" 
+            },
+            { 
+              name: "Çıtır Tavuk Burger", 
+              desc: "Özel pane kaplı çıtır tavuk fileto, taze lahana salatası (coleslaw), ballı hardallı sos", 
+              price: "275 TL" 
+            },
+            { 
+              name: "Double Smash Burger", 
+              desc: "2x90 gr ezilmiş sulu dana köfte, duble cheddar, karamelize soğan, özel smash sos", 
+              price: "360 TL" 
+            }
+          ]
+        },
+        {
+          id: "pizzalar",
+          title: "Pizzalar",
+          shortTitle: "Pizzalar",
+          items: [
+            { 
+              name: "Margherita Pizza", 
+              desc: "İtalyan domates sosu, fior di latte mozzarella peyniri, taze fesleğen, sızma zeytinyağı", 
+              price: "260 TL" 
+            },
+            { 
+              name: "Pepperoni Pizza", 
+              desc: "Özel domates sos, mozzarella, dana pepperoni dilimleri, taze kekik", 
+              price: "310 TL" 
+            },
+            { 
+              name: "Dört Peynirli (Quattro Formaggi)", 
+              desc: "Mozzarella, gorgonzola, parmesan, gravyer peyniri, ceviz kırıntıları ve taze kekik", 
+              price: "325 TL" 
+            },
+            { 
+              name: "Füme Kaburga & Roka Pizza", 
+              desc: "Trüf kreması, mozzarella, dana füme kaburga, karamelize soğan, taze bebek roka, parmesan", 
+              price: "365 TL" 
+            },
+            { 
+              name: "Sebzeli & Mantarlı Pizza", 
+              desc: "Domates sos, mozzarella, ızgara kabak, kapya biber, sotelenmiş mantar, enginar kalbi", 
+              price: "285 TL" 
+            },
+            { 
+              name: "Barbekü Tavuklu Pizza", 
+              desc: "Özel barbekü sos, mozzarella, marine edilmiş ızgara tavuk parçaları, mısır, kırmızı soğan", 
+              price: "295 TL" 
+            }
+          ]
+        },
+        {
+          id: "sandvic-tost",
+          title: "Sandviçler ve Tostlar",
+          shortTitle: "Sandviç & Tost",
+          items: [
+            { name: "Kaşarlı Klasik Tost", desc: "Ekşi mayalı köy ekmeğinde bol taze kaşar peyniri ve tereyağı", price: "140 TL" },
+            { name: "Füme Etli & Kaşarlı Tost", desc: "Dana füme et, çift kat kaşar peyniri, taze kekik ve tereyağı", price: "180 TL" },
+            { name: "Hindi Füme & Cheddarlı Kruvasan Sandviç", desc: "Tereyağlı kruvasan, hindi füme, cheddar, labne ve bebek roka", price: "210 TL" },
+            { name: "Caprese Ciabatta Sandviç", desc: "Çıtır ciabatta ekmeği, taze mozzarella, salkım domates ve fesleğen pesto sos", price: "190 TL" },
+            { name: "Avokado & Ezine Peynirli Sandviç", desc: "Tahıllı ekmek, ezilmiş avokado, Ezine beyaz peyniri, kuru domates ve ceviz", price: "195 TL" }
+          ]
+        },
+        {
+          id: "atistirmaliklar",
+          title: "Atıştırmalıklar",
+          shortTitle: "Atıştırmalık",
+          items: [
+            { name: "Patates Tabağı", desc: "Özel baharat harmanlı çıtır patates kızartması, trüflü mayonez ve ketçap ile", price: "140 TL" },
+            { name: "Karışık Tabak", desc: "Çıtır patates, mozzarella sticks, soğan halkaları, çıtır sosisler ve dip soslar", price: "230 TL" }
+          ]
+        },
+        {
+          id: "tatlilar",
+          title: "Tatlılar",
+          shortTitle: "Tatlılar",
+          items: [
+            { name: "San Sebastian Cheesecake", desc: "Karamelize üst kabuk, akışkan ipeksi krem peynir, sıcak Belçika çikolatası ile", price: "175 TL" },
+            { name: "Lotus Cheesecake", desc: "Biscoff bisküvi tabanı, fırınlanmış peynir kreması ve akışkan Lotus kreması", price: "170 TL" },
+            { name: "Belçika Çikolatalı Brownie", desc: "%70 bitter Belçika çikolatası, ceviz parçaları, ılık servis", price: "150 TL" },
+            { name: "Tereyağlı Kruvasan", desc: "Fransız tereyağı ile kat kat açılmış çıtır ve havadar kruvasan", price: "110 TL" },
+            { name: "Çikolatalı & Fındıklı Kruvasan", desc: "Bol fındık kreması dolgulu, çikolata çizgili çıtır kruvasan", price: "145 TL" },
+            { name: "Havuçlu & Cevizli Kek", desc: "Rendelenmiş taze havuç, tarçın, ceviz parçaları ve hafif labne kreması", price: "125 TL" },
+            { name: "Double Chocolate Cookie", desc: "Dışı çıtır içi akışkan, bitter ve sütlü parça çikolatalı fırın kurabiyesi", price: "95 TL" }
+          ]
+        }
+      ]
+    };
+
+    let currentSection = 'drinks'; // 'drinks' veya 'food'
+
+    // DOM Elemanları
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const menuScreen = document.getElementById('menuScreen');
+    const segmentDrinksBtn = document.getElementById('segmentDrinksBtn');
+    const segmentFoodBtn = document.getElementById('segmentFoodBtn');
+    const subcatNavWrapper = document.getElementById('subcatNavWrapper');
+    const menuContentContainer = document.getElementById('menuContentContainer');
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+    const emptyState = document.getElementById('emptyState');
+    const scrollToTopBtn = document.getElementById('scrollToTop');
+
+    // =========================================
+    // AYDINLIK / KARANLIK TEMA YÖNETİMİ
+    // =========================================
+    function initTheme() {
+      const savedTheme = localStorage.getItem('atelier_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.body.classList.add('dark-theme');
+        updateThemeIcons(true);
+      } else {
+        document.body.classList.remove('dark-theme');
+        updateThemeIcons(false);
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark-theme');
+      localStorage.setItem('atelier_theme', isDark ? 'dark' : 'light');
+      updateThemeIcons(isDark);
+    }
+
+    function updateThemeIcons(isDark) {
+      const sunIcons = document.querySelectorAll('.sun-icon');
+      const moonIcons = document.querySelectorAll('.moon-icon');
+      sunIcons.forEach(icon => icon.style.display = isDark ? 'block' : 'none');
+      moonIcons.forEach(icon => icon.style.display = isDark ? 'none' : 'block');
+    }
+
+    // Girişten Menüye Açılış
+    function openMenuSection(sectionType) {
+      welcomeScreen.style.opacity = '0';
+      welcomeScreen.style.transform = 'scale(0.96)';
+      
+      setTimeout(() => {
+        welcomeScreen.style.display = 'none';
+        menuScreen.style.display = 'block';
+        window.scrollTo(0, 0);
+        switchSection(sectionType);
+      }, 160);
+    }
+
+    // Menüden Girişe Geri Dönüş
+    function showWelcomeScreen() {
+      menuScreen.style.display = 'none';
+      welcomeScreen.style.display = 'flex';
+      welcomeScreen.style.opacity = '1';
+      welcomeScreen.style.transform = 'scale(1)';
+      window.scrollTo(0, 0);
+      searchInput.value = '';
+      searchClear.style.display = 'none';
+    }
+
+    // İçecekler / Yiyecekler Bölüm Değişimi
+    function switchSection(sectionType) {
+      currentSection = sectionType;
+
+      if (sectionType === 'drinks') {
+        segmentDrinksBtn.classList.add('active');
+        segmentFoodBtn.classList.remove('active');
+      } else {
+        segmentFoodBtn.classList.add('active');
+        segmentDrinksBtn.classList.remove('active');
+      }
+
+      searchInput.value = '';
+      searchClear.style.display = 'none';
+      emptyState.style.display = 'none';
+
+      // Yumuşak kademeli geçiş animasyonu
+      menuContentContainer.classList.remove('cascade-animate');
+      void menuContentContainer.offsetWidth; // reflow tetikle
+      menuContentContainer.classList.add('cascade-animate');
+
+      renderMenuContent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Kategorileri ve Ürün Kartlarını Render Et
+    function renderMenuContent() {
+      const categories = menuDatabase[currentSection];
+
+      // Üst Alt Kategori Hapları
+      subcatNavWrapper.innerHTML = '';
+      categories.forEach((cat, index) => {
+        const pill = document.createElement('button');
+        pill.className = `subcat-pill ${index === 0 ? 'active' : ''}`;
+        pill.dataset.target = cat.id;
+        pill.textContent = cat.shortTitle || cat.title;
+        pill.addEventListener('click', () => {
+          const el = document.getElementById(cat.id);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+        subcatNavWrapper.appendChild(pill);
+      });
+
+      // Menü Listesi
+      menuContentContainer.innerHTML = '';
+      categories.forEach(cat => {
+        const section = document.createElement('section');
+        section.className = 'menu-category-section';
+        section.id = cat.id;
+
+        const header = document.createElement('div');
+        header.className = 'category-header';
+        header.innerHTML = `
+          <h2 class="category-title">${cat.title}</h2>
+          <span class="category-count">${cat.items.length} çeşit</span>
+        `;
+        section.appendChild(header);
+
+        const card = document.createElement('div');
+        card.className = 'menu-list-card';
+
+        cat.items.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'menu-item';
+          row.dataset.name = (item.name + ' ' + (item.desc || '')).toLowerCase();
+
+          const descHtml = item.desc ? `<span class="item-desc">${item.desc}</span>` : '';
+
+          row.innerHTML = `
+            <div class="item-info">
+              <span class="item-name">${item.name}</span>
+              ${descHtml}
+            </div>
+            <span class="item-price">${item.price}</span>
+          `;
+          card.appendChild(row);
+        });
+
+        section.appendChild(card);
+        menuContentContainer.appendChild(section);
+      });
+    }
+
+    // ScrollSpy & Yukarı Çık Kontrolü
+    window.addEventListener('scroll', () => {
+      if (menuScreen.style.display === 'block') {
+        if (window.scrollY > 300) {
+          scrollToTopBtn.style.display = 'flex';
+        } else {
+          scrollToTopBtn.style.display = 'none';
+        }
+
+        const sections = document.querySelectorAll('.menu-category-section');
+        const pills = document.querySelectorAll('.subcat-pill');
+
+        let activeId = '';
+        sections.forEach(sec => {
+          const rect = sec.getBoundingClientRect();
+          if (rect.top <= 250) {
+            activeId = sec.id;
+          }
+        });
+
+        if (activeId) {
+          pills.forEach(pill => {
+            if (pill.dataset.target === activeId) {
+              pill.classList.add('active');
+              pill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            } else {
+              pill.classList.remove('active');
+            }
+          });
+        }
+      }
+    });
+
+    scrollToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Canlı Filtreleme / Arama (İsim ve Malzemeleri de arar)
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      searchClear.style.display = q.length > 0 ? 'flex' : 'none';
+
+      let totalVisible = 0;
+      const sections = document.querySelectorAll('.menu-category-section');
+
+      sections.forEach(sec => {
+        const items = sec.querySelectorAll('.menu-item');
+        let secCount = 0;
+
+        items.forEach(item => {
+          const searchContent = item.dataset.name;
+          if (searchContent.includes(q)) {
+            item.style.display = 'flex';
+            secCount++;
+            totalVisible++;
+          } else {
+            item.style.display = 'none';
+          }
+        });
+
+        sec.style.display = secCount === 0 ? 'none' : 'block';
+      });
+
+      emptyState.style.display = totalVisible === 0 ? 'block' : 'none';
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      searchClear.style.display = 'none';
+      searchInput.dispatchEvent(new Event('input'));
+      searchInput.focus();
+    });
+
+    // İlk Yükleme
+    initTheme();
+  </script>
+</body>
+</html>
