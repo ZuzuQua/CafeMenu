@@ -245,72 +245,226 @@
     }
 
     /* =========================================
-       2. GİRİŞ EKRANI (WELCOME SCREEN) & ANİMASYONLARI
+       2. GİRİŞ EKRANI (STREET FIGHTER VS STİLİ)
        ========================================= */
     #welcomeScreen {
-      min-height: 100vh;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-      background: var(--welcome-grad);
       position: relative;
-      z-index: 1;
-      overflow-x: hidden;
-      transition: opacity 0.18s ease, transform 0.18s ease;
-    }
-
-    body.has-bg-photo #welcomeScreen {
-      background: transparent;
-    }
-
-    .welcome-top-nav {
-      display: flex;
-      justify-content: flex-end;
+      z-index: 2;
       width: 100%;
-      max-width: 1080px;
-      margin: 0 auto;
-      animation: fadeIn 0.8s 0.1s ease-out both;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 540px;
+      overflow: hidden;
+      background: var(--bg-color);
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
-    .welcome-main {
+    .vs-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .vs-side {
+      position: absolute;
+      inset: 0;
+      border: none;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+      overflow: hidden;
+      text-align: left;
+      transition: filter 0.35s ease, transform 0.25s ease;
+    }
+
+    /* Sol Üst Üçgen: İçecekler (Sol alttan sağ üste çapraz) */
+    .vs-drinks {
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+      animation: vsSlideLeft 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+      z-index: 1;
+    }
+
+    /* Sağ Alt Üçgen: Yiyecekler */
+    .vs-food {
+      clip-path: polygon(100% 0, 100% 100%, 0 100%);
+      animation: vsSlideRight 0.7s 0.06s cubic-bezier(0.16, 1, 0.3, 1) both;
+      z-index: 1;
+    }
+
+    .vs-side-bg {
+      position: absolute;
+      inset: -14px;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: blur(4px) saturate(1.08);
+      transform: scale(1.04);
+      opacity: 0;
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease, opacity 0.5s ease;
+    }
+
+    .vs-side-bg.loaded {
+      opacity: 1;
+    }
+
+    .vs-side-tint {
+      position: absolute;
+      inset: 0;
+      transition: background 0.3s ease, opacity 0.3s ease;
+    }
+
+    .vs-drinks .vs-side-tint {
+      background: linear-gradient(135deg, rgba(248, 245, 240, 0.72) 0%, rgba(242, 232, 221, 0.82) 100%);
+    }
+
+    body.dark-theme .vs-drinks .vs-side-tint {
+      background: linear-gradient(135deg, rgba(16, 17, 22, 0.74) 0%, rgba(25, 25, 31, 0.84) 100%);
+    }
+
+    .vs-food .vs-side-tint {
+      background: linear-gradient(135deg, rgba(32, 23, 19, 0.72) 0%, rgba(16, 13, 12, 0.85) 100%);
+    }
+
+    body.dark-theme .vs-food .vs-side-tint {
+      background: linear-gradient(135deg, rgba(58, 22, 13, 0.74) 0%, rgba(24, 12, 9, 0.86) 100%);
+    }
+
+    /* Hover & Odaklama VS Spot Efektleri */
+    .vs-stage:has(.vs-drinks:hover) .vs-food {
+      filter: brightness(0.76);
+    }
+
+    .vs-stage:has(.vs-food:hover) .vs-drinks {
+      filter: brightness(0.84);
+    }
+
+    .vs-side:hover .vs-side-bg {
+      transform: scale(1.1);
+      filter: blur(2px) saturate(1.18);
+    }
+
+    .vs-side:active .vs-side-content {
+      transform: scale(0.96);
+    }
+
+    .vs-side.is-chosen .vs-side-tint {
+      opacity: 0.75;
+    }
+
+    /* Çapraz Enerji / VS Çizgisi */
+    .vs-slash-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .vs-slash-glow {
+      stroke: var(--accent-color);
+      stroke-width: 11;
+      stroke-linecap: round;
+      opacity: 0.36;
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: vsSlashDraw 0.75s 0.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .vs-slash-core {
+      stroke: #FFFFFF;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      opacity: 0.92;
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: vsSlashDraw 0.75s 0.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Üst Bilgi Barı (Giriş Ekranı) */
+    .welcome-top-nav {
+      position: absolute;
+      top: max(14px, env(safe-area-inset-top));
+      left: max(16px, env(safe-area-inset-left));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 10;
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+      animation: fadeIn 0.7s 0.15s ease-out both;
+    }
+
+    .welcome-top-spacer {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+    }
+
+    .welcome-top-greeting {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex: 1;
-      width: 100%;
-      padding: 16px 0;
-    }
-
-    .welcome-header {
-      text-align: center;
-      padding: 0 8px;
-    }
-
-    /* Kahve Amblemi / Kafe Logosu */
-    .brand-emblem {
-      width: 76px;
-      height: 76px;
-      margin: 0 auto 18px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--text-main);
       background: var(--card-bg);
       border: 1px solid var(--border-color);
-      border-radius: 22px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .welcome-top-nav .theme-toggle-btn {
+      pointer-events: auto;
+    }
+
+    /* Merkez Kafe Logosu + Hoş Geldiniz Rozeti */
+    .vs-center-hub {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .vs-hub-anim {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: vsEmblemImpact 0.72s 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .brand-emblem {
+      width: 82px;
+      height: 82px;
+      background: var(--card-bg);
+      border: 2.5px solid var(--accent-color);
+      border-radius: 24px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 10px 25px var(--emblem-glow), var(--shadow-md);
+      box-shadow: 0 0 0 6px rgba(217, 83, 47, 0.16), var(--shadow-lg);
       color: var(--accent-color);
-      animation: emblemPop 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
       position: relative;
       overflow: hidden;
     }
 
     .brand-emblem.has-custom-logo {
-      width: 96px;
-      height: 96px;
-      padding: 8px;
+      width: 92px;
+      height: 92px;
+      padding: 6px;
       border-radius: 24px;
     }
 
@@ -328,6 +482,25 @@
 
     .brand-emblem.has-custom-logo .brand-logo-fallback {
       display: none;
+    }
+
+    .welcome-badge {
+      margin-top: -12px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-color);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 6px 18px rgba(217, 83, 47, 0.42);
     }
 
     /* Amblem Yüzen Duman Animasyonları */
@@ -365,144 +538,67 @@
       }
     }
 
-    .welcome-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 2.2px;
-      text-transform: uppercase;
-      color: var(--accent-color);
-      background: var(--accent-light);
-      padding: 5px 15px;
-      border-radius: 20px;
-      margin-bottom: 12px;
-      animation: fadeSlideDown 0.7s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    .welcome-title {
-      font-size: 33px;
-      font-weight: 800;
-      letter-spacing: -0.8px;
-      color: var(--text-main);
-      margin-bottom: 8px;
-      animation: fadeSlideUp 0.75s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    .welcome-subtitle {
-      font-size: 14.5px;
-      color: var(--text-muted);
-      max-width: 440px;
-      margin: 0 auto;
-      line-height: 1.5;
-      animation: fadeSlideUp 0.75s 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    /* İçecekler & Yiyecekler Seçim Kartları */
-    .selection-grid {
+    /* Taraf İçerik Blokları */
+    .vs-side-content {
+      position: absolute;
+      z-index: 3;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      margin: 26px auto 8px;
-      max-width: 540px;
-      width: 100%;
+      gap: 8px;
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
-    .main-choice-card {
-      background: var(--card-bg);
-      border: 1.5px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      min-height: 92px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      cursor: pointer;
+    .vs-drinks .vs-side-content {
+      top: max(68px, calc(env(safe-area-inset-top) + 58px));
+      left: max(20px, env(safe-area-inset-left));
+      max-width: min(230px, 58vw);
+      align-items: flex-start;
       text-align: left;
-      width: 100%;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, box-shadow 0.28s ease, background-color 0.25s ease;
-      position: relative;
-      overflow: hidden;
+      color: var(--text-main);
     }
 
-    .main-choice-card:nth-child(1) {
-      animation: cardEntrance 0.75s 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    .vs-food .vs-side-content {
+      bottom: max(74px, calc(env(safe-area-inset-bottom) + 66px));
+      right: max(20px, env(safe-area-inset-right));
+      max-width: min(230px, 58vw);
+      align-items: flex-end;
+      text-align: right;
+      color: #FAF8F5;
     }
 
-    .main-choice-card:nth-child(2) {
-      animation: cardEntrance 0.75s 0.58s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    /* Kart Üzerinde Işık Süzülmesi (Shimmer Effect) */
-    .main-choice-card::after {
-      content: '';
-      position: absolute;
-      top: -60%;
-      left: -70%;
-      width: 45%;
-      height: 220%;
-      background: linear-gradient(to right,
-          rgba(255, 255, 255, 0) 0%,
-          rgba(255, 255, 255, 0.22) 50%,
-          rgba(255, 255, 255, 0) 100%);
-      transform: rotate(28deg);
-      transition: all 0.8s ease;
-      pointer-events: none;
-    }
-
-    .main-choice-card:hover::after {
-      left: 140%;
-    }
-
-    .main-choice-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 5px;
-      height: 100%;
-      background: var(--accent-color);
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
-
-    .main-choice-card:hover {
-      transform: translateY(-4px) scale(1.01);
-      border-color: var(--accent-color);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .main-choice-card:hover::before {
-      opacity: 1;
-    }
-
-    .main-choice-card:active {
-      transform: scale(0.97);
-    }
-
-    .choice-icon-box {
-      width: 58px;
-      height: 58px;
-      border-radius: var(--radius-md);
-      background: var(--accent-light);
-      color: var(--accent-color);
+    .vs-icon-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-      transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
-    /* İkonların Fareyle Üzerine Gelindiğindeki Mikro Hareketleri */
-    .main-choice-card:hover .choice-icon-box {
-      transform: scale(1.12);
+    .vs-drinks .vs-icon-badge {
+      background: var(--accent-light);
+      color: var(--accent-color);
+      border: 1px solid rgba(217, 83, 47, 0.22);
+      box-shadow: var(--shadow-sm);
     }
 
-    .main-choice-card:hover .icon-coffee {
+    .vs-food .vs-icon-badge {
+      background: rgba(230, 99, 61, 0.2);
+      color: #FF8A65;
+      border: 1px solid rgba(255, 138, 101, 0.36);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .vs-side:hover .vs-icon-badge {
+      transform: scale(1.1);
+    }
+
+    .vs-side:hover .icon-coffee {
       animation: coffeeTilt 0.6s ease-in-out infinite alternate;
     }
 
-    .main-choice-card:hover .icon-pizza {
+    .vs-side:hover .icon-pizza {
       animation: pizzaWiggle 0.6s ease-in-out infinite alternate;
     }
 
@@ -526,46 +622,74 @@
       }
     }
 
-    .choice-text-box {
-      flex: 1;
-    }
-
-    .choice-title {
-      font-size: 19.5px;
+    .vs-kicker {
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: -0.4px;
-      color: var(--text-main);
-      margin-bottom: 3px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.78;
     }
 
-    .choice-desc {
-      font-size: 13px;
-      color: var(--text-muted);
+    .vs-title {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      line-height: 1.05;
+      text-transform: uppercase;
     }
 
-    .choice-arrow {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--tag-bg);
-      display: flex;
+    .vs-desc {
+      font-size: 12.5px;
+      line-height: 1.4;
+      opacity: 0.82;
+    }
+
+    .vs-cta {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      color: var(--text-main);
-      flex-shrink: 0;
+      gap: 7px;
+      margin-top: 4px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
       transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease;
     }
 
-    .main-choice-card:hover .choice-arrow {
-      transform: translateX(5px);
+    .vs-drinks .vs-cta {
+      background: var(--text-main);
+      color: var(--bg-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .vs-food .vs-cta {
       background: var(--accent-color);
       color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(217, 83, 47, 0.35);
+    }
+
+    .vs-drinks:hover .vs-cta {
+      background: var(--accent-color);
+      color: #FFFFFF;
+      transform: translateX(4px);
+    }
+
+    .vs-food:hover .vs-cta {
+      background: #FFFFFF;
+      color: #18181B;
+      transform: translateX(-4px);
     }
 
     /* Giriş Alt Bilgi */
     .welcome-footer {
+      position: absolute;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 16px;
+      right: 16px;
+      z-index: 10;
       text-align: center;
-      animation: fadeIn 0.9s 0.7s ease-out both;
+      pointer-events: none;
+      animation: fadeIn 0.8s 0.55s ease-out both;
     }
 
     .wifi-pill {
@@ -576,13 +700,16 @@
       gap: 6px 8px;
       background: var(--card-bg);
       border: 1px solid var(--border-color);
-      padding: 10px 18px;
+      padding: 8px 16px;
       border-radius: 30px;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-muted);
       box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       max-width: 100%;
       text-align: center;
+      pointer-events: auto;
     }
 
     .wifi-pill strong {
@@ -1089,56 +1216,54 @@
     /* =========================================
        4. KEYFRAME ANİMASYONLARI
        ========================================= */
-    @keyframes emblemPop {
-      0% {
-        transform: scale(0.6) rotate(-8deg);
+    @keyframes vsSlideLeft {
+      from {
         opacity: 0;
+        transform: translate(-36px, -22px);
       }
 
-      70% {
-        transform: scale(1.06) rotate(2deg);
+      to {
         opacity: 1;
+        transform: translate(0, 0);
+      }
+    }
+
+    @keyframes vsSlideRight {
+      from {
+        opacity: 0;
+        transform: translate(36px, 22px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(0, 0);
+      }
+    }
+
+    @keyframes vsSlashDraw {
+      from {
+        stroke-dashoffset: 100;
+      }
+
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @keyframes vsEmblemImpact {
+      0% {
+        opacity: 0;
+        transform: scale(1.55);
+      }
+
+      65% {
+        opacity: 1;
+        transform: scale(0.95);
       }
 
       100% {
-        transform: scale(1) rotate(0deg);
         opacity: 1;
-      }
-    }
-
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(18px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes fadeSlideDown {
-      from {
-        opacity: 0;
-        transform: translateY(-12px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes cardEntrance {
-      from {
-        opacity: 0;
-        transform: translateY(24px) scale(0.96);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: scale(1);
       }
     }
 
@@ -1169,27 +1294,39 @@
        5. MOBİL KÜÇÜK EKRAN & DOKUNMATİK İYİLEŞTİRME
        ========================================= */
     @media (max-width: 390px) {
-      .welcome-title {
-        font-size: 28px;
+      .vs-title {
+        font-size: 22px;
       }
 
-      .main-choice-card {
-        padding: 16px;
-        gap: 14px;
+      .vs-desc {
+        font-size: 11.5px;
       }
 
-      .choice-icon-box {
-        width: 50px;
-        height: 50px;
+      .vs-icon-badge {
+        width: 44px;
+        height: 44px;
       }
 
-      .choice-title {
-        font-size: 17.5px;
+      .brand-emblem {
+        width: 72px;
+        height: 72px;
       }
 
-      .choice-arrow {
-        width: 32px;
-        height: 32px;
+      .brand-emblem.has-custom-logo {
+        width: 82px;
+        height: 82px;
+      }
+
+      .welcome-top-greeting {
+        font-size: 11.5px;
+        letter-spacing: 1.4px;
+        padding: 7px 16px;
+      }
+
+      .welcome-badge {
+        font-size: 9px;
+        letter-spacing: 1px;
+        padding: 4px 12px;
       }
 
       .back-btn {
@@ -1202,34 +1339,65 @@
       }
     }
 
+    @media (max-height: 520px) {
+
+      .brand-emblem,
+      .brand-emblem.has-custom-logo {
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+      }
+
+      .vs-title {
+        font-size: 22px;
+      }
+
+      .vs-desc {
+        display: none;
+      }
+    }
+
     @media (hover: none) {
-      .main-choice-card:hover {
+
+      .vs-stage:has(.vs-drinks:hover) .vs-food,
+      .vs-stage:has(.vs-food:hover) .vs-drinks {
+        filter: none;
+      }
+
+      .vs-side:hover .vs-side-bg {
+        transform: scale(1.04);
+        filter: blur(4px) saturate(1.08);
+      }
+
+      .vs-side:hover .vs-icon-badge {
         transform: none;
-        border-color: var(--border-color);
-        box-shadow: var(--shadow-sm);
       }
 
-      .main-choice-card:hover::after {
-        left: -70%;
-      }
-
-      .main-choice-card:hover .choice-icon-box {
-        transform: none;
-      }
-
-      .main-choice-card:hover .icon-coffee,
-      .main-choice-card:hover .icon-pizza {
+      .vs-side:hover .icon-coffee,
+      .vs-side:hover .icon-pizza {
         animation: none;
       }
 
-      .main-choice-card:hover .choice-arrow {
+      .vs-drinks:hover .vs-cta,
+      .vs-food:hover .vs-cta {
         transform: none;
-        background: var(--tag-bg);
-        color: var(--text-main);
       }
 
       .theme-toggle-btn:hover {
         transform: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .vs-drinks,
+      .vs-food,
+      .vs-slash-glow,
+      .vs-slash-core,
+      .vs-hub-anim,
+      .steam-line {
+        animation: none !important;
+        stroke-dashoffset: 0 !important;
       }
     }
 
@@ -1243,51 +1411,87 @@
         padding-right: 24px;
       }
 
-      #welcomeScreen {
-        padding: 28px 32px 32px;
+      .welcome-top-nav {
+        top: 24px;
+        left: 32px;
+        right: 32px;
       }
 
-      .welcome-main {
-        gap: 24px;
+      .welcome-top-greeting {
+        font-size: 14px;
+        letter-spacing: 2.2px;
+        padding: 9px 24px;
       }
 
       .brand-emblem {
-        width: 82px;
-        height: 82px;
-        border-radius: 24px;
+        width: 102px;
+        height: 102px;
+        border-radius: 28px;
       }
 
       .brand-emblem.has-custom-logo {
-        width: 110px;
-        height: 110px;
-        padding: 10px;
-        border-radius: 26px;
+        width: 118px;
+        height: 118px;
+        padding: 8px;
+        border-radius: 28px;
       }
 
-      .welcome-title {
+      .welcome-badge {
+        font-size: 11.5px;
+        letter-spacing: 1.6px;
+        padding: 6px 18px;
+      }
+
+      .vs-drinks .vs-side-content {
+        top: 50%;
+        left: 8%;
+        transform: translateY(-62%);
+        max-width: min(380px, 34vw);
+        gap: 12px;
+      }
+
+      .vs-food .vs-side-content {
+        top: 50%;
+        bottom: auto;
+        right: 8%;
+        transform: translateY(-38%);
+        max-width: min(380px, 34vw);
+        gap: 12px;
+      }
+
+      .vs-drinks:active .vs-side-content {
+        transform: translateY(-62%) scale(0.97);
+      }
+
+      .vs-food:active .vs-side-content {
+        transform: translateY(-38%) scale(0.97);
+      }
+
+      .vs-icon-badge {
+        width: 60px;
+        height: 60px;
+        border-radius: 18px;
+      }
+
+      .vs-kicker {
+        font-size: 11.5px;
+      }
+
+      .vs-title {
         font-size: 40px;
       }
 
-      .selection-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        align-items: stretch;
-        max-width: 840px;
-        gap: 22px;
-        margin: 8px auto 0;
+      .vs-desc {
+        font-size: 14.5px;
       }
 
-      .main-choice-card {
-        padding: 26px 24px;
-        height: 100%;
-      }
-
-      .choice-title {
-        font-size: 21px;
-      }
-
-      .choice-desc {
+      .vs-cta {
+        padding: 10px 20px;
         font-size: 13.5px;
+      }
+
+      .welcome-footer {
+        bottom: 22px;
       }
 
       /* Tablet / Masaüstü Üst Çubuk (Kompakt Grid) */
@@ -1419,9 +1623,16 @@
         padding-right: 32px;
       }
 
-      .selection-grid {
-        max-width: 920px;
-        gap: 28px;
+      .vs-drinks .vs-side-content {
+        left: 10%;
+      }
+
+      .vs-food .vs-side-content {
+        right: 10%;
+      }
+
+      .vs-title {
+        font-size: 48px;
       }
 
       /* Geniş PC'de Tek Satır Üst Bar + Alt Kategori Hapları */
@@ -1469,118 +1680,128 @@
   </div>
 
   <!-- =========================================
-       1. GİRİŞ EKRANI (WELCOME SCREEN)
+       1. GİRİŞ EKRANI (STREET FIGHTER VS STİLİ)
        ========================================= -->
   <div id="welcomeScreen">
+    <div class="vs-stage">
 
-    <!-- Üst Sağ Tema Butonu -->
-    <div class="welcome-top-nav">
-      <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Tema Değiştir">
-        <svg class="sun-icon" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
-        <svg class="moon-icon" style="display:none;" viewBox="0 0 24 24">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
-      </button>
-    </div>
-
-    <div class="welcome-main">
-      <div class="welcome-header">
-        <!-- Canlı Duman Animasyonlu Amblem / Özel Kafe Logosu -->
-        <div class="brand-emblem" id="brandEmblem">
-          <img id="welcomeLogoImg" class="brand-logo-img" alt="Atelier Coffee Logosu">
-          <svg class="brand-logo-fallback" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
-            <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
-            <!-- Yükselen Duman Dalgaları -->
-            <line class="steam-line steam-1" x1="6" y1="1" x2="6" y2="4"></line>
-            <line class="steam-line steam-2" x1="10" y1="1" x2="10" y2="4"></line>
-            <line class="steam-line steam-3" x1="14" y1="1" x2="14" y2="4"></line>
+      <!-- Üst Hoş Geldiniz & Tema Butonu -->
+      <div class="welcome-top-nav">
+        <span class="welcome-top-spacer" aria-hidden="true"></span>
+        <span class="welcome-top-greeting">Hoş Geldiniz</span>
+        <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Tema Değiştir">
+          <svg class="sun-icon" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
           </svg>
+          <svg class="moon-icon" style="display:none;" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Sol Üst Üçgen: İçecekler -->
+      <button type="button" class="vs-side vs-drinks" id="vsDrinksBtn" onclick="openMenuSection('drinks')">
+        <div class="vs-side-bg" id="vsDrinksBg"></div>
+        <div class="vs-side-tint"></div>
+        <div class="vs-side-content">
+          <div class="vs-icon-badge">
+            <svg class="icon-coffee" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+              <line x1="6" y1="2" x2="6" y2="4"></line>
+              <line x1="10" y1="2" x2="10" y2="4"></line>
+              <line x1="14" y1="2" x2="14" y2="4"></line>
+            </svg>
+          </div>
+          <span class="vs-kicker">Barista & İçecek</span>
+          <h2 class="vs-title">İçecekler</h2>
+          <p class="vs-desc">Kahveler, Çaylar, Soğuk Lezzetler & Ekstralar</p>
+          <span class="vs-cta">
+            <span>Menüyü Gör</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </span>
         </div>
-        <span class="welcome-badge">ATELIER COFFEE</span>
-        <h1 class="welcome-title">Hoş Geldiniz</h1>
-        <p class="welcome-subtitle">Sıcak bir mola ve taze lezzetler için incelemek istediğiniz menüyü seçiniz.</p>
-      </div>
+      </button>
 
-      <!-- İçecekler & Yiyecekler Tuşları -->
-      <div class="container">
-        <div class="selection-grid">
+      <!-- Sağ Alt Üçgen: Yiyecekler -->
+      <button type="button" class="vs-side vs-food" id="vsFoodBtn" onclick="openMenuSection('food')">
+        <div class="vs-side-bg" id="vsFoodBg"></div>
+        <div class="vs-side-tint"></div>
+        <div class="vs-side-content">
+          <div class="vs-icon-badge">
+            <svg class="icon-pizza" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m2 16 20 6-6-20A20 20 0 0 0 2 16Z"></path>
+              <path d="M5.71 17.11a17.09 17.09 0 0 1 11.4-11.4"></path>
+              <circle cx="10.5" cy="13.5" r="1.2" fill="currentColor"></circle>
+              <circle cx="14.5" cy="16.5" r="1.2" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <span class="vs-kicker">Mutfak & Fırın</span>
+          <h2 class="vs-title">Yiyecekler</h2>
+          <p class="vs-desc">Pizzalar, Burgerler, Tostlar & Tatlılar</p>
+          <span class="vs-cta">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>Menüyü Gör</span>
+          </span>
+        </div>
+      </button>
 
-          <!-- Tuş 1: İçecekler -->
-          <button type="button" class="main-choice-card" onclick="openMenuSection('drinks')">
-            <div class="choice-icon-box">
-              <svg class="icon-coffee" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
-                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
-                <line x1="6" y1="2" x2="6" y2="4"></line>
-                <line x1="10" y1="2" x2="10" y2="4"></line>
-                <line x1="14" y1="2" x2="14" y2="4"></line>
-              </svg>
-            </div>
-            <div class="choice-text-box">
-              <h2 class="choice-title">İçecekler</h2>
-              <p class="choice-desc">Kahveler, Çaylar, Soğuk Lezzetler & Ekstralar</p>
-            </div>
-            <div class="choice-arrow">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </div>
-          </button>
+      <!-- Sol Alttan Sağ Üste Çapraz VS Çizgisi -->
+      <svg class="vs-slash-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <line class="vs-slash-glow" x1="0" y1="100" x2="100" y2="0" pathLength="100"
+          vector-effect="non-scaling-stroke" />
+        <line class="vs-slash-core" x1="0" y1="100" x2="100" y2="0" pathLength="100"
+          vector-effect="non-scaling-stroke" />
+      </svg>
 
-          <!-- Tuş 2: Yiyecekler (Pizza Dilimi İkonu) -->
-          <button type="button" class="main-choice-card" onclick="openMenuSection('food')">
-            <div class="choice-icon-box">
-              <!-- Modern Pizza Dilimi Vektör İkonu -->
-              <svg class="icon-pizza" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m2 16 20 6-6-20A20 20 0 0 0 2 16Z"></path>
-                <path d="M5.71 17.11a17.09 17.09 0 0 1 11.4-11.4"></path>
-                <circle cx="10.5" cy="13.5" r="1.2" fill="currentColor"></circle>
-                <circle cx="14.5" cy="16.5" r="1.2" fill="currentColor"></circle>
-              </svg>
-            </div>
-            <div class="choice-text-box">
-              <h2 class="choice-title">Yiyecekler</h2>
-              <p class="choice-desc">Pizzalar, Burgerler, Tostlar, Atıştırmalıklar & Tatlılar</p>
-            </div>
-            <div class="choice-arrow">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </div>
-          </button>
-
+      <!-- Merkez Kafe Logosu & VS Rozeti -->
+      <div class="vs-center-hub">
+        <div class="vs-hub-anim">
+          <div class="brand-emblem" id="brandEmblem">
+            <img id="welcomeLogoImg" class="brand-logo-img" alt="Atelier Coffee Logosu">
+            <svg class="brand-logo-fallback" width="40" height="40" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+              <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+              <line class="steam-line steam-1" x1="6" y1="1" x2="6" y2="4"></line>
+              <line class="steam-line steam-2" x1="10" y1="1" x2="10" y2="4"></line>
+              <line class="steam-line steam-3" x1="14" y1="1" x2="14" y2="4"></line>
+            </svg>
+          </div>
+          <span class="welcome-badge">ATELIER COFFEE</span>
         </div>
       </div>
-    </div>
 
-    <!-- Giriş Alt Bilgi -->
-    <div class="welcome-footer">
-      <div class="wifi-pill">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
-          <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
-          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
-          <line x1="12" y1="20" x2="12.01" y2="20"></line>
-        </svg>
-        <span>Wi-Fi: <strong>Atelier_Guest</strong> • Şifre: <strong>coffee2026</strong></span>
+      <!-- Giriş Alt Bilgi (Wi-Fi) -->
+      <div class="welcome-footer">
+        <div class="wifi-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+            <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+            <line x1="12" y1="20" x2="12.01" y2="20"></line>
+          </svg>
+          <span>Wi-Fi: <strong>Atelier_Guest</strong> • Şifre: <strong>coffee2026</strong></span>
+        </div>
       </div>
+
     </div>
   </div>
 
@@ -2034,23 +2255,27 @@
 
     // Girişten Menüye Açılış
     function openMenuSection(sectionType) {
+      const chosenBtn = document.getElementById(sectionType === 'drinks' ? 'vsDrinksBtn' : 'vsFoodBtn');
+      if (chosenBtn) chosenBtn.classList.add('is-chosen');
+
       welcomeScreen.style.opacity = '0';
-      welcomeScreen.style.transform = 'scale(0.96)';
+      welcomeScreen.style.transform = 'scale(1.03)';
 
       setTimeout(() => {
+        if (chosenBtn) chosenBtn.classList.remove('is-chosen');
         welcomeScreen.style.display = 'none';
         menuScreen.style.display = 'block';
         window.scrollTo(0, 0);
         switchSection(sectionType);
         requestAnimationFrame(updateHeaderHeightVar);
-      }, 160);
+      }, 190);
     }
 
     // Menüden Girişe Geri Dönüş
     function showWelcomeScreen() {
       menuScreen.style.display = 'none';
       scrollToTopBtn.classList.remove('visible');
-      welcomeScreen.style.display = 'flex';
+      welcomeScreen.style.display = 'block';
       welcomeScreen.style.opacity = '1';
       welcomeScreen.style.transform = 'scale(1)';
       window.scrollTo(0, 0);
@@ -2298,6 +2523,19 @@
       const validBackgrounds = results.filter(Boolean);
 
       if (validBackgrounds.length === 0) return;
+
+      // VS Giriş Ekranı Sol (İçecekler) ve Sağ (Yiyecekler) Arka Planları
+      const vsDrinksBg = document.getElementById('vsDrinksBg');
+      const vsFoodBg = document.getElementById('vsFoodBg');
+      if (vsDrinksBg) {
+        vsDrinksBg.style.backgroundImage = `url("${validBackgrounds[0]}")`;
+        vsDrinksBg.classList.add('loaded');
+      }
+      if (vsFoodBg) {
+        const foodBgSrc = validBackgrounds[1] || validBackgrounds[0];
+        vsFoodBg.style.backgroundImage = `url("${foodBgSrc}")`;
+        vsFoodBg.classList.add('loaded');
+      }
 
       validBackgrounds.forEach((src, index) => {
         const slide = document.createElement('div');
