@@ -1,0 +1,24 @@
+Kafe Logosu ve Arka Plan Fotoğrafları Klasörü
+================================================
+
+1) KAFE LOGOSU:
+   Logonuzu bu klasöre şu isimlerden biriyle kaydedin:
+   - logo.png (tercih edilen, şeffaf arka planlı)
+   - logo.webp
+   - logo.jpg / logo.jpeg
+   - logo.svg
+
+2) BLURLU ARKA PLAN FOTOĞRAFLARI:
+   Tek bir fotoğraf için:
+   - arka-plan.jpg (veya .jpeg / .png / .webp)
+
+   Birden fazla fotoğraf koymak isterseniz (otomatik yumuşak geçiş yapar):
+   - arka-plan-1.jpg
+   - arka-plan-2.jpg
+   - arka-plan-3.jpg
+   - arka-plan-4.jpg
+   - arka-plan-5.jpg
+   (Uzantıları .jpg, .jpeg, .png veya .webp olabilir.)
+
+Not: Eğer kendi dosya adlarınızı kullanmak isterseniz index.html içindeki
+MEDIA_CONFIG bölümünden dosya adlarını kolayca değiştirebilirsiniz.
